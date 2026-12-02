@@ -16,8 +16,14 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      await authClient.forgetPassword({ email });
-      setSent(true);
+      const result = await authClient.requestPasswordReset({ email });
+      if (result.error) {
+        setError(
+          result.error.message || "Something went wrong. Please try again.",
+        );
+      } else {
+        setSent(true);
+      }
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
