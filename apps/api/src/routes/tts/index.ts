@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { execSync } from "child_process";
 import { readFileSync, unlinkSync } from "fs";
+import { requireAuth } from "../../middleware/auth.js";
 
 const EDGE_TTS = "/home/daniel/.local/bin/edge-tts";
 
 export async function ttsRoutes(app: FastifyInstance) {
-  app.post("/", async (request, reply) => {
+  app.post("/", { preHandler: [requireAuth] }, async (request, reply) => {
     const TTS_VOICE = process.env.TTS_VOICE || "en-US-GuyNeural";
     const { text } = request.body as { text: string };
 
