@@ -53,6 +53,7 @@ export default function VoiceUIPage() {
       const res = await fetch(`${API_URL}/api/tts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ text }),
       });
 
@@ -105,6 +106,7 @@ export default function VoiceUIPage() {
           const audioBlob = new Blob(chunks, { type: "audio/webm" });
           const transcribeRes = await fetch(`${API_URL}/api/transcribe`, {
             method: "POST",
+            credentials: "include",
             body: audioBlob,
           });
 
