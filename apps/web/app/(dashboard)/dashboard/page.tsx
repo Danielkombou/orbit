@@ -184,6 +184,7 @@ export default function DashboardPage() {
 
           const res = await fetch(`${API_URL}/api/transcribe`, {
             method: "POST",
+            credentials: "include",
             body: audioBlob,
           });
 
