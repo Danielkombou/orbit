@@ -1,7 +1,27 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { db, chatSession, chatMessage } from "@orbit/database";
 import { requireAuth } from "../../middleware/auth.js";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
+
+async function assertOwnsSession(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  sessionId: string,
+) {
+  const user = (request as any).user;
+  const [row] = await db
+    .select({ id: chatSession.id })
+    .from(chatSession)
+    .where(and(eq(chatSession.id, sessionId), eq(chatSession.userId, user.id)))
+    .limit(1);
+
+  if (!row) {
+    await reply.status(404).send({ error: "Chat session not found" });
+    return false;
+  }
+
+  return true;
+}
 
 export async function chatRoutes(app: FastifyInstance) {
   // List chat sessions
@@ -34,8 +54,10 @@ export async function chatRoutes(app: FastifyInstance) {
   });
 
   // Get messages for a session
-  app.get("/:sessionId/messages", { preHandler: [requireAuth] }, async (request) => {
+  app.get("/:sessionId/messages", { preHandler: [requireAuth] }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
+    if (!(await assertOwnsSession(request, reply, sessionId))) return;
+
     const messages = await db
       .select()
       .from(chatMessage)
@@ -46,8 +68,10 @@ export async function chatRoutes(app: FastifyInstance) {
 
   // Send message in a session
   app.post("/:sessionId/messages", { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = (request as any).user;
     const { sessionId } = request.params as { sessionId: string };
     const { content } = request.body as { content: string };
+    if (!(await assertOwnsSession(request, reply, sessionId))) return;
 
     const AGENT_URL = process.env.AGENT_URL || "http://localhost:8000";
 
@@ -90,7 +114,7 @@ export async function chatRoutes(app: FastifyInstance) {
       await db
         .update(chatSession)
         .set({ updatedAt: new Date() })
-        .where(eq(chatSession.id, sessionId));
+        .where(and(eq(chatSession.id, sessionId), eq(chatSession.userId, user.id)));
 
       return { id: assistantMsgId, content: data.answer };
     } catch {
@@ -99,9 +123,14 @@ export async function chatRoutes(app: FastifyInstance) {
   });
 
   // Delete chat session
-  app.delete("/:sessionId", { preHandler: [requireAuth] }, async (request) => {
+  app.delete("/:sessionId", { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = (request as any).user;
     const { sessionId } = request.params as { sessionId: string };
-    await db.delete(chatSession).where(eq(chatSession.id, sessionId));
+    if (!(await assertOwnsSession(request, reply, sessionId))) return;
+
+    await db
+      .delete(chatSession)
+      .where(and(eq(chatSession.id, sessionId), eq(chatSession.userId, user.id)));
     return { success: true };
   });
 }

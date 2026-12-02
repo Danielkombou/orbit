@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
+import { requireAuth } from "../../middleware/auth.js";
 
 const AGENT_URL = process.env.AGENT_URL || "http://localhost:8000";
 
 export async function aiRoutes(app: FastifyInstance) {
-  app.post("/chat", async (request, reply) => {
+  app.post("/chat", { preHandler: [requireAuth] }, async (request, reply) => {
     const { messages, model } = request.body as {
       messages: { role: string; content: string }[];
       model?: string;
@@ -28,7 +29,7 @@ export async function aiRoutes(app: FastifyInstance) {
     }
   });
 
-  app.post("/stream", async (request, reply) => {
+  app.post("/stream", { preHandler: [requireAuth] }, async (request, reply) => {
     const { task } = request.body as { task: string };
 
     reply.raw.setHeader("Content-Type", "text/event-stream");
@@ -64,7 +65,7 @@ export async function aiRoutes(app: FastifyInstance) {
   });
 
   // Student Autopilot — hero workflow for demo
-  app.post("/autopilot", async (request, reply) => {
+  app.post("/autopilot", { preHandler: [requireAuth] }, async (request, reply) => {
     const { mode } = request.body as { mode?: string };
 
     const autopilotPrompts: Record<string, string> = {
@@ -107,7 +108,7 @@ export async function aiRoutes(app: FastifyInstance) {
     reply.raw.end();
   });
 
-  app.get("/models", async () => {
+  app.get("/models", { preHandler: [requireAuth] }, async () => {
     return {
       models: [
         { id: "gpt-4o", name: "GPT-4o", provider: "openai" },

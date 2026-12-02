@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
+import { requireAuth } from "../../middleware/auth.js";
 
 const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 
 export async function transcribeRoutes(app: FastifyInstance) {
-  app.post("/", async (request, reply) => {
+  app.post("/", { preHandler: [requireAuth] }, async (request, reply) => {
     const GROQ_API_KEY = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
     if (!GROQ_API_KEY) {
       return reply.status(500).send({ error: "GROQ_API_KEY not configured" });
