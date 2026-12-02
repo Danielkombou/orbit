@@ -24,7 +24,11 @@ export const metadata: Metadata = {
     "ORBIT is your personal AI assistant that lives on your device. Built for focus, productivity and complete privacy.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
