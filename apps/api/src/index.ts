@@ -25,7 +25,7 @@ for (const type of RAW_TYPES) {
   });
 }
 
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:3002";
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:3000";
 
 // ─── CORS (manual — avoids conflict with Better Auth's own CORS) ─
 

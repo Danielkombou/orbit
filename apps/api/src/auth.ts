@@ -19,7 +19,7 @@ function getAuth() {
         updateAge: 60 * 60 * 24, // 1 day
       },
       trustedOrigins: [
-        process.env.CLIENT_ORIGIN || "http://localhost:3002",
+        process.env.CLIENT_ORIGIN || "http://localhost:3000",
         process.env.BETTER_AUTH_URL || "http://localhost:3001",
       ],
     });
