@@ -62,6 +62,12 @@ cd agent && python main.py
 cd infrastructure/docker && docker-compose up
 ```
 
+### Commits
+
+One file per commit. Every changed file gets its own commit and is never bundled with another file's changes, so each file's change is traceable on its own. A feature that changes several files becomes several single-file commits, with conventional scopes such as `feat(web): ...` and `feat(api): ...`. This also holds inside a pull request.
+
+Contributor and agent rules are in [AGENTS.md](./AGENTS.md).
+
 ### Usage
 
 **Dashboard**: Open http://localhost:3000/dashboard — send commands and watch ORBIT work in real-time.
